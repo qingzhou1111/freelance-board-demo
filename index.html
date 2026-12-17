@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;connect-src 'none';base-uri 'none';form-action 'none'"><title>外包剪辑任务台</title><style>*{box-sizing:border-box;letter-spacing:0}
+:root{--ink:#192931;--muted:#63717c;--line:#e0e5e8;--accent:#007b69;--bg:#f5f7f9}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+.wrap{margin:auto;width:min(94%,1600px)}
+.row,button,.logo,nav,header b,i,.avatar,.status,.stat{display:flex;align-items:center;gap:10px}
+.push{margin-left:auto}
+.i{width:17px;height:17px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select,input,textarea,.search{border:1px solid #d8dfe3;border-radius:6px;background:white;min-width:0;height:37px;padding:0 12px;color:inherit;font:inherit;outline:none}
+button,select{cursor:pointer;white-space:nowrap}
+button{gap:7px;justify-content:center;font-weight:500;transition:background .12s}
+button:hover,select:hover{background:#f0f5f5}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus,textarea:focus,.search:focus-within,.status:focus-within{outline:2px solid #4ebba9;outline-offset:1px}
+select{padding-right:7px}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button.primary:hover{background:#006454}
+button.icon,button.text,nav button{background:transparent;border:0;color:var(--muted)}
+button.icon{width:32px;height:32px;flex:none;padding:0}
+button.icon:hover,button.text:hover{background:#e9efef;color:var(--ink)}
+header{background:white;border-bottom:1px solid var(--line)}
+header>.row{height:66px}
+.logo{font-size:21px;gap:9px}
+header b{width:35px;height:35px;justify-content:center;background:#007b69;border-radius:8px;color:white}
+.logo .i{width:22px;height:22px}
+nav{margin-left:44px;align-self:stretch;gap:18px}
+nav button{height:100%;border-radius:0;padding:0 6px;border-bottom:3px solid transparent;padding-top:3px}
+nav button:hover,nav button.active{color:var(--accent);background:transparent}
+nav button.active{border-bottom-color:currentColor;font-weight:600}
+#space{font-size:13px;height:32px;background:#f8f9fa}
+header .icon .i{width:19px;height:19px}
+h1,h2,h3{margin:0}
+.title{margin:29px 0 22px}
+h1{font-size:25px}
+#today{color:var(--muted);font-size:13px;padding-left:6px}
+#metrics{display:grid;grid-template-columns:repeat(5,1fr);background:white;border:1px solid var(--line);border-radius:8px;padding:10px 0}
+#metrics button{position:relative;justify-content:flex-start;height:77px;gap:14px;padding:0 10%;text-align:left;color:var(--muted);font-size:13px;font-weight:400;border:0;border-radius:0}.metric{display:flex;align-items:center;gap:14px;height:77px;padding:0 10%;color:var(--muted);font-size:13px}.metric+.metric{border-left:1px solid var(--line)}
+#metrics button+button:before{content:"";height:64%;background:var(--line);width:1px;position:absolute;left:0}
+.stat{height:40px;width:40px;justify-content:center;border-radius:8px;flex:none}
+.stat .i{width:21px;height:21px}
+.num{display:block;font-size:12px}
+.num b{font-weight:630;font-size:25px;line-height:1.3;color:var(--ink);margin-right:4px}
+.ink,.s0{background:#edf1f4;color:#53616c}
+.blue,.s1{background:#e8f1ff;color:#285ec4}
+.rose{background:#ffebed;color:#c93950}
+.amber{background:#fff1db;color:#ab6009}
+.mint,.s3{background:#def6ee;color:#037660}
+.lilac,.s2{background:#f1edfd;color:#7547b2}
+.cyan{background:#dff7fc;color:#0a758e}
+.toolbar{margin:24px 0 15px;flex-wrap:wrap;font-size:13px}
+.toolbar select,.search{height:35px;border-color:var(--line)}
+.search{width:252px;gap:8px;color:#85929c}
+.search input{padding:0;border:none;height:100%;width:100%;outline:none;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#8a959f}
+.toolbar .text{color:var(--accent);padding:0 5px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:16px}
+article,.table,.empty{border:1px solid var(--line);border-radius:8px;background:white;overflow:hidden}
+.head{padding:17px 17px 16px}
+.avatar{width:34px;height:34px;justify-content:center;border-radius:50%;font-size:15px;font-weight:600;flex:none}
+.split{margin-top:14px;gap:9px;color:var(--muted);font-size:12px}.split b{color:var(--ink);font-size:14px}.project{margin-bottom:2px}.head strong{font-size:16px;overflow-wrap:anywhere}
+.count,.author,.bartext,.sub,.qty,footer{font-size:12px;color:var(--muted)}
+.count,.qty,.due{white-space:nowrap}
+.head button{margin-right:-7px}
+.bartext{margin-top:14px}
+.bar{margin-top:7px;height:5px;background:#edf1f3;border-radius:3px;overflow:hidden}
+.bar div{background:#11a688;height:100%}
+.task{border-top:1px solid #e9edf0;padding:15px 17px}
+.task:hover,tbody tr:hover{background:#fafcfc}
+.taskname{font-size:14px;line-height:1.55;text-align:left;display:block;padding:0;background:none;border:0;white-space:normal;overflow-wrap:anywhere;height:auto;flex:1}
+.taskname:hover{background:none;color:var(--accent)}
+.qty{color:#52606a;font-size:13px;font-weight:500;align-self:flex-start;padding-top:1px}
+.sub{margin-top:10px;gap:12px}
+.author{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.red,button.red{color:#ce384a}
+.hot{color:#aa5d04}
+.due{font-size:12px;gap:4px}
+.due .i{width:14px;height:14px}
+.status{position:relative;padding:4px 7px;font-size:12px;font-weight:500;line-height:16px;gap:4px;white-space:nowrap;border-radius:4px;flex:none}
+.status .i{width:13px;height:13px}
+.status select{position:absolute;inset:0;margin:0;opacity:0;height:100%;width:100%;padding:0}
+footer{margin:20px 0 40px}
+.empty{padding:68px 0;display:grid;justify-items:center;gap:16px}
+.empty>.i{width:32px;height:32px;color:var(--accent)}
+.table{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:11px 15px}
+th{background:#fafbfc;color:var(--muted);font-size:13px;font-weight:500}
+td{border-top:1px solid var(--line)}
+td .avatar{width:28px;height:28px;font-size:13px}
+td .status{width:max-content}
+td:nth-child(2){min-width:190px;max-width:510px}
+td:last-child{width:50px}
+dialog{color:inherit;padding:0;width:min(550px,95vw);border:0;border-radius:8px;box-shadow:0 15px 70px #10182024;max-height:90dvh}
+dialog.wide{width:min(930px,95vw)}
+dialog::backdrop{background:#16263862}
+form{max-height:90dvh;display:flex;flex-direction:column}
+.mh,.mf{padding:15px 22px}
+.mh{border-bottom:1px solid var(--line)}
+.mf{border-top:1px solid var(--line)}
+h2{font-size:18px}
+.body{padding:20px 22px;overflow:auto}
+.body label{font-size:13px;color:var(--muted);min-width:0;display:block}
+.body input,.body textarea,.body select{display:block;margin-top:5px;padding:7px 9px;width:100%;color:var(--ink);font-size:14px}
+textarea{height:auto;resize:vertical;line-height:1.7!important}
+.fields,.preview{display:grid;gap:14px;grid-template-columns:repeat(2,1fr);margin-bottom:14px}
+.fields label:nth-child(-n+2){grid-column:1/-1}
+.datefield{align-items:end;margin-bottom:13px}
+.preview{grid-template-columns:1fr 3fr .7fr 1.55fr 1fr;margin:9px 0 0;gap:10px}
+fieldset{margin:0;padding:15px 0;border:0;min-width:0}
+fieldset:first-child{padding-top:0}
+fieldset+fieldset{border-top:1px solid var(--line)}
+fieldset:has(:disabled) .preview{opacity:.5}
+.body input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--accent);flex:none}
+.original{overflow-wrap:anywhere;white-space:pre-wrap}
+.menu{display:grid;gap:10px}
+.menu button{justify-content:flex-start}
+#error,#notice{color:#b6393e}
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);color:white;background:#182833;padding:11px 19px;border-radius:6px}
+@media(max-width:1190px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}#metrics button,.metric{padding:0 6%;gap:9px}}
+@media(max-width:940px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{display:none}.preview{grid-template-columns:1fr 1fr}.preview label:nth-child(2){grid-column:1/-1;grid-row:1}.search{width:215px}nav{margin-left:10px}}
+@media(max-width:720px){header>.row{flex-wrap:wrap;height:auto;padding-top:12px}nav{order:3;width:100%;margin:0;height:43px}header .push{gap:4px}.title{margin:20px 0 14px;flex-wrap:wrap}.actions{margin-left:0}h1{font-size:21px}#today{font-size:12px}#metrics{padding:6px 0}#metrics button,.metric{height:74px;justify-content:center;text-align:center;font-size:12px;padding:0}.num b{display:block;margin:0;font-size:21px}.num span{font-size:11px}.toolbar{gap:7px;margin:16px 0 12px}.toolbar select{padding-left:5px;flex:1 0 28%;max-width:40%}.search{flex:1 1 56%}.toolbar .push{order:1}.toolbar select,#reset{order:2}.toolbar .push{margin-left:0}footer{flex-wrap:wrap}.body,.mf,.mh{padding:14px}.fields,.preview{gap:9px}.mf button{padding:0 8px}}
+@media(max-width:620px){.board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){#metrics button{font-size:11px}.logo{font-size:18px}.fields,.preview{grid-template-columns:minmax(0,1fr)}}
+.board,.peoplegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.lane,.personcard{min-width:0;overflow-wrap:anywhere}
+.lanehead{padding:15px 6px;border-top:3px solid #06826e}
+.lane:nth-child(4n+2) .lanehead{border-color:#477cc4}
+.lane:nth-child(4n+3) .lanehead{border-color:#d19837}
+.lane:nth-child(4n) .lanehead{border-color:#8695a2}
+.avatar,.stat{background:#dff3ed;color:#086d60}
+.metric:nth-child(2) .stat,.lane:nth-child(4n+2) .avatar{background:#e4edff;color:#255aae}
+.metric:nth-child(3) .stat,.lane:nth-child(4n+3) .avatar{background:#fff0d8;color:#965308}
+.metric:nth-child(4) .stat{background:#efe8fc;color:#7344ad}
+.metric{padding:0 6%;min-width:0;height:auto;min-height:78px;overflow-wrap:anywhere}
+.num b{font-size:22px}
+.load,.facts,.rate,.source,.lanestats,.muted,#subhead,.idle,.personstats{font-size:12px;color:var(--muted)}
+.load,.lanestats,.personstats{margin-top:9px}
+.load b,.bigdays,.settlebox strong{font-size:23px;color:var(--ink);margin-right:8px;font-variant-numeric:tabular-nums}
+.taskcard,.personcard,.addperson{background:white;padding:14px;border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+.addperson{border-style:dashed;height:150px;color:var(--accent)}
+.taskcard:hover{border-color:#94b9b2}
+.taskname{font-weight:600;margin:5px 0 10px;font-size:16px}
+.project{font-weight:600;color:var(--accent);font-size:13px}
+.facts,.personstats{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.taskbottom,.personstats{padding-top:11px;border-top:1px solid #edf0f2;margin-top:13px}
+.status{height:29px;border:0}
+.status:hover{box-shadow:inset 0 0 0 1px currentColor}
+.s4{background:#eef1f4;color:#657078}
+.idle{padding:25px;text-align:center;border:1px dashed #ccd5d9;border-radius:7px}
+.bigdays,.peoplegrid{margin-top:20px}
+.full{grid-column:1/-1}
+.mf{flex-wrap:wrap}
+.body textarea{height:auto}
+.body{overflow-wrap:anywhere}
+td a,.table button.text{color:var(--accent)}
+.table table{min-width:1120px;width:100%;table-layout:auto}
+.table td,.table th{padding:12px;white-space:nowrap}
+.table td:nth-child(2){white-space:normal;min-width:175px;overflow-wrap:anywhere}
+@media(max-width:850px){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric:last-child{grid-column:1/-1}.metric{justify-content:center;text-align:center;min-height:60px}.num b{font-size:18px}.metric+.metric{border:0}.logo{font-size:16px}nav.row{gap:7px}nav button{font-size:13px}.toolbar .push{order:3}.search{flex-basis:100%}}
+@media(max-width:460px){.fields{grid-template-columns:1fr}.mf{gap:4px;font-size:13px}.title{align-items:center}.title .push{margin-left:auto}#subhead{display:none}header>.row{gap:4px}.logo{gap:4px}header b{width:27px;height:28px}#space{width:90px;padding:3px}}
+</style></head>
+<body><svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><symbol viewBox="0 0 24 24" id="iClapperboard"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></symbol><symbol viewBox="0 0 24 24" id="iColumns3"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol><symbol viewBox="0 0 24 24" id="iTable2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></symbol><symbol viewBox="0 0 24 24" id="iDownload"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol><symbol viewBox="0 0 24 24" id="iPlus"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol viewBox="0 0 24 24" id="iClipboardPaste"><path d="M11 14h10"/><path d="M16 4h2a2 2 0 0 1 2 2v1.344"/><path d="m17 18 4-4-4-4"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol><symbol viewBox="0 0 24 24" id="iSearch"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol viewBox="0 0 24 24" id="iChevronDown"><path d="m6 9 6 6 6-6"/></symbol><symbol viewBox="0 0 24 24" id="iCalendarDays"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></symbol><symbol viewBox="0 0 24 24" id="iClipboardList"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol><symbol viewBox="0 0 24 24" id="iCircleCheck"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol viewBox="0 0 24 24" id="iClock3"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></symbol><symbol viewBox="0 0 24 24" id="iTriangleAlert"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol viewBox="0 0 24 24" id="iEllipsis"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol><symbol viewBox="0 0 24 24" id="iCopy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol viewBox="0 0 24 24" id="iPencil"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol><symbol viewBox="0 0 24 24" id="iTrash2"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol viewBox="0 0 24 24" id="iX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol viewBox="0 0 24 24" id="iCheck"><path d="M20 6 9 17l-5-5"/></symbol><symbol viewBox="0 0 24 24" id="iArrowLeft"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol><symbol viewBox="0 0 24 24" id="iArrowRight"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol viewBox="0 0 24 24" id="iArchive"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol viewBox="0 0 24 24" id="iUpload"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol><symbol viewBox="0 0 24 24" id="iRotateCcw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol viewBox="0 0 24 24" id="iFileSpreadsheet"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></symbol><symbol viewBox="0 0 24 24" id="iCircleDashed"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></symbol><symbol viewBox="0 0 24 24" id="iPanelsTopLeft"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol><symbol viewBox="0 0 24 24" id="iListFilter"><path d="M2 5h20"/><path d="M6 12h12"/><path d="M9 19h6"/></symbol><symbol viewBox="0 0 24 24" id="iCirclePlay"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/><circle cx="12" cy="12" r="10"/></symbol><symbol viewBox="0 0 24 24" id="iFilm"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></symbol><symbol viewBox="0 0 24 24" id="iSend"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol><symbol viewBox="0 0 24 24" id="iCheckCheck"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol><symbol viewBox="0 0 24 24" id="iCalendarClock"><path d="M16 14v2.2l1.6 1"/><path d="M16 2v4"/><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M3 10h5"/><path d="M8 2v4"/><circle cx="16" cy="16" r="6"/></symbol><symbol viewBox="0 0 24 24" id="iUsersRound"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol><symbol viewBox="0 0 24 24" id="iFolderOpen"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol viewBox="0 0 24 24" id="iSlidersHorizontal"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol><symbol viewBox="0 0 24 24" id="iEye"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol viewBox="0 0 24 24" id="iMessageSquareText"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></symbol><symbol viewBox="0 0 24 24" id="iRefreshCw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol viewBox="0 0 24 24" id="iChevronRight"><path d="m9 18 6-6-6-6"/></symbol><symbol viewBox="0 0 24 24" id="iCircleAlert"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol><symbol viewBox="0 0 24 24" id="iLayoutDashboard"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol><symbol viewBox="0 0 24 24" id="iWalletCards"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2"/><path d="M3 11h3c.8 0 1.6.3 2.1.9l1.1.9c1.6 1.6 4.1 1.6 5.7 0l1.1-.9c.5-.5 1.3-.9 2.1-.9H21"/></symbol><symbol viewBox="0 0 24 24" id="iReceiptText"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol><symbol viewBox="0 0 24 24" id="iClipboardCheck"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol><symbol viewBox="0 0 24 24" id="iBadgeCheck"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol><symbol viewBox="0 0 24 24" id="iListChecks"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol><symbol viewBox="0 0 24 24" id="iImage"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<header><div class="wrap row"><strong class="logo"><b data-icon="Film"></b>外包剪辑任务台</strong><nav class="row"><button data-view="board" class="active"><i data-icon="LayoutDashboard"></i>任务台</button><button data-view="settle"><i data-icon="WalletCards"></i>结算台</button><button data-view="people"><i data-icon="UsersRound"></i>剪辑池</button></nav><div class="push row"><select id="space" aria-label="数据空间"><option value="demo">模拟数据</option></select><button class="icon" data-act="export" title="导出 CSV" aria-label="导出"><i data-icon="Download"></i></button><button class="icon" data-act="more" title="数据管理" aria-label="数据管理"><i data-icon="Ellipsis"></i></button></div></div></header>
+<main class="wrap"><div class="row title"><div><h1 id="heading">外包任务台</h1><span id="subhead">按剪辑查看当前在手任务，交付后进入验收和结算</span></div><div class="row actions push"><button class="primary" data-act="add"><i data-icon="Plus"></i>新建任务</button></div></div>
+<section id="metrics"></section><div class="row toolbar"><div class="row search"><i data-icon="Search"></i><input id="q" type="search" placeholder="搜索剪辑、项目或任务" aria-label="搜索"></div><select id="editor" aria-label="按剪辑筛选"></select><select id="stage" aria-label="按状态筛选"></select><button class="text push" data-act="copy"><i data-icon="Copy"></i>复制当前排期</button></div><div id="content"></div><footer class="row"><span id="total"></span><span id="saved" class="push"></span></footer></main>
+<dialog id="modal"></dialog><input id="file" type="file" accept=".json" hidden><div id="toast" role="status" hidden></div><script>function valid(d,prev){
+ const amount=n=>Number.isFinite(n)&&n>=0&&n<=1000000&&Math.abs(n*100-Math.round(n*100))<1e-6
+ const count=n=>Number.isInteger(n)&&n>=0&&n<=1000000
+ const name=n=>typeof n==='string'&&n.trim()&&n!=='待分配'
+ if(!Array.isArray(d.people)||!Array.isArray(d.tasks))return false
+ const names=new Set(d.people.map(p=>p.name))
+ if(names.size!==d.people.length||d.people.some(p=>!name(p.name)||!amount(p.rate)))return false
+ const map=new Map(d.tasks.map(t=>[t.id,t]))
+ if(map.size!==d.tasks.length)return false
+ for(const t of d.tasks){
+  if(!/^[\w-]+$/.test(t.id)||!t.id||!Number.isInteger(t.stage)||t.stage<0||t.stage>4||!t.title||!t.project)return false
+  if(t.stage?!names.has(t.editor):t.editor!=='')return false
+  if(!amount(t.days)||!amount(t.remainingDays)||!amount(t.rate)||!count(t.planCount)||!t.planCount||!count(t.billCount)||!count(t.deliveredCount)||t.billCount>t.deliveredCount)return false
+  if(t.deliverLink&&!/^https:\/\/[^\s]+$/i.test(t.deliverLink))return false
+  if(t.screenshot&&(!/^data:image\/(jpeg|png);base64,[a-zA-Z0-9+/]+=*$/.test(t.screenshot)||t.screenshot.length>400000))return false
+  if(t.stage>=2&&(!t.deliveredCount||!t.delivered||!t.screenshot||t.remainingDays!==0))return false
+  if(t.stage<3&&t.billCount||t.stage===4&&!t.settled)return false
+ }
+ if(prev){
+  const old=new Map(prev.tasks.map(t=>[t.id,t]))
+  for(const t of prev.tasks){
+   const n=map.get(t.id)
+   if(t.stage>=2&&!n||t.stage===4&&JSON.stringify(n)!==JSON.stringify(t))return false
+   if(n&&Math.abs(t.stage-n.stage)>1)return false
+   if(t.stage===3&&n.stage===4&&['rate','editor','billCount','screenshot','deliveredCount'].some(k=>n[k]!==t[k]))return false
+  }
+  if(d.tasks.some(t=>!old.has(t.id)&&t.stage>1))return false
+ }
+ return true
+}
+if(typeof module!=='undefined')module.exports=valid
+
+const $=s=>document.querySelector(s)
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const icon=n=>'<svg class="i" aria-hidden="true"><use href="#i'+n+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
+const stages=['待分配','剪辑中','待验收','待结算','已结算']
+const modal=$('#modal'),q=$('#q'),editorFilter=$('#editor'),stageFilter=$('#stage'),space=$('#space')
+let tasks=[],people=[],view='board',visible=[],toastTimer
+const curr=()=>localDate()
+const money=t=>t.billCount*Math.round(t.rate*100)/100
+const active=t=>t.stage===1
+const toYuan=n=>'¥'+(Number(n)||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+const groups=a=>[...new Set(a.map(t=>t.editor).filter(Boolean))]
+const key=()=>'freelance-cut-v2-'+space.value
+function toast(s){const x=$('#toast');x.textContent=s;x.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.hidden=true,2600)}
+const shared=false
+const oid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+function localDate(offset=0){const d=new Date();d.setDate(d.getDate()+offset);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+let version=-1,busy=false
+function sample(){
+ const people=['阿辰','小夏','清禾','林川'].map((name,i)=>({name,rate:[6,5,7,6][i]}))
+ const c=document.createElement('canvas');c.width=660;c.height=120
+ const ctx=c.getContext('2d');ctx.fillStyle='#effaf7';ctx.fillRect(0,0,660,120);ctx.fillStyle='#087765';ctx.font='25px sans-serif';ctx.fillText('演示凭证  /  成片已发送至项目群',30,70)
+ const tasks=[[0,'项目甲','快手口播模板混剪',120,2,1],[0,'项目乙','双场景文案衍生',60,.5,1],[1,'项目丙','聊天记录混剪',100,1,1],[2,'项目乙','同城口播改版',80,1,2],[1,'项目甲','分镜复刻',100,1,3],[2,'项目丙','信息流标题替换',40,1,4]].map(([i,project,title,planCount,days,stage],j)=>({
+ id:'demo-'+j,editor:people[i].name,rate:people[i].rate,project,title,planCount,days,stage,remainingDays:stage===1?days:0,assigned:localDate(-3),due:localDate(stage===1?2:0),delivered:stage>=2?localDate():'',deliveredCount:stage>=2?planCount:0,billCount:stage===3?95:stage===4?40:0,settled:stage===4?localDate():'',screenshot:stage>=2?c.toDataURL():'',screenshotName:stage>=2?'模拟交付.png':'',source:'演示组'}))
+ return {tasks,people}
+}
+function show(d){
+ if(!valid(d))throw Error('数据校验失败')
+ tasks=d.tasks;people=d.people;version=d.version??0
+ $('#saved').textContent=shared?'团队共享 · 版本 '+version:'演示会话 · '+curr()
+ draw()
+}
+async function load(){
+ if(busy||modal.open)return
+ try{
+ if(shared){
+ const v=version,r=await fetch('/data?v='+v,{cache:'no-store'})
+ if(r.status===204){$('#saved').textContent='团队共享 · 版本 '+version;return}
+ if(!r.ok)throw Error()
+ const d=await r.json()
+ if(!busy&&!modal.open&&version===v)show(d)
+ }else{
+ sessionStorage.setItem('freelance-cut-space',space.value)
+ show(JSON.parse(sessionStorage.getItem(key()))||(space.value==='demo'?sample():{tasks:[],people:[]}))
+ }
+ }catch{$('#saved').textContent='读取失败，请检查连接或存储权限';toast('数据未刷新')}
+}
+async function commit(d){
+ if(busy)return
+ busy=true
+ try{
+ if(!valid(d))throw Error('请核对姓名、数量、单价和凭证')
+ if(shared){
+ const r=await fetch('/data',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,version})})
+ if(r.status===409){modal.close();throw Error('其他人已更新，未覆盖，请刷新后重新填写')}
+ if(!r.ok)throw Error('未保存，请检查权限或数据容量')
+ d.version=(await r.json()).version
+ }else sessionStorage.setItem(key(),JSON.stringify(d))
+ modal.close();show(d);toast('已保存')
+ }catch(e){const msg=e.name==='QuotaExceededError'?'本机空间不足，请备份并使用共享版':e.message;if(modal.open)$('#error').textContent=msg;else toast(msg)}
+ finally{busy=false;if(shared)load()}
+}
+function statusHTML(t){
+ return '<button title="'+['分配剪辑','登记交付','验收或返工','登记付款','查看记录'][t.stage]+'" class="status s'+t.stage+'" data-act="stage-now" data-id="'+esc(t.id)+'">'+['分配剪辑','剪辑中 · 交付','待验收','待结算','已结算'][t.stage]+icon('ChevronRight')+'</button>'
+}
+function metric(items){
+ $('#metrics').innerHTML=items.map(([label,ico,val,unit])=>'<div class="metric"><span class="stat">'+icon(ico)+'</span><span><span>'+label+'</span><span class="num"><b>'+val+'</b> <small>'+unit+'</small></span></span></div>').join('')
+}
+function draw(){
+ const old=editorFilter.value,stage=stageFilter.value
+ $('.toolbar').hidden=view==='people'
+ editorFilter.innerHTML='<option value="">所有剪辑</option>'+people.map(p=>p.name).map(n=>'<option value="'+esc(n)+'" '+(n===old?'selected':'')+'>'+esc(n)+'</option>').join('')
+ stageFilter.innerHTML='<option value="">所有阶段</option>'+stages.map((s,i)=>view==='settle'&&i<2||view==='board'&&i===4?'':'<option value="'+i+'">'+s+'</option>').join('')
+ stageFilter.value=stage
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view))
+ const titles={board:['外包任务台','按剪辑查看在手任务、剩余剪辑天数和交期'],settle:['交付与结算','核对飞书交付凭证、验收条数和应付金额'],people:['剪辑名册','维护外包名单和参考单价']}
+ $('#heading').textContent=titles[view][0]
+ $('#subhead').textContent=titles[view][1]
+ $('[data-act=add]').hidden=view==='settle'||view==='people'
+ $('[data-act=copy]').hidden=view!=='board'
+ const needle=q.value.trim().toLowerCase()
+ visible=tasks.filter(t=>(view==="settle"?t.stage>=2:view==="board"?t.stage<4:true)&&(!editorFilter.value||t.editor===editorFilter.value)&&(stageFilter.value===''||t.stage===Number(stageFilter.value))&&[t.editor,t.project,t.title,t.source].join(' ').toLowerCase().includes(needle))
+ const cutting=visible.filter(active),review=visible.filter(t=>t.stage===2),settle=visible.filter(t=>t.stage===3),paid=visible.filter(t=>t.stage===4)
+ $('#total').textContent='当前显示 '+visible.length+' 项 · '+groups(visible).length+' 位剪辑'
+ if(view==='settle')metric([['待验收', 'ClipboardCheck',review.length,'项'],['待结算金额','WalletCards',toYuan(settle.reduce((n,t)=>n+money(t),0)),'应付'],['待结算需求', 'ReceiptText',settle.length,'项'],['已结算金额','BadgeCheck',toYuan(paid.reduce((n,t)=>n+money(t),0)),'已付'],['全部任务','ListChecks',visible.length,'项']])
+ else if(view==='people')metric([['剪辑人数','UsersRound',people.length,'人'],['剪辑中','Clapperboard',tasks.filter(active).length,'项'],['剪辑剩余工期','Clock3',tasks.filter(active).reduce((n,t)=>n+Number(t.remainingDays??t.days),0).toFixed(2),'人天'],['待结算金额','WalletCards',toYuan(tasks.filter(t=>t.stage===3).reduce((n,t)=>n+money(t),0)),'应付'],['待结算需求','ReceiptText',tasks.filter(t=>t.stage===3).length,'项']])
+ else metric([['当前剪辑中','Clapperboard',cutting.length,'项'],['预计剩余工期','Clock3',cutting.reduce((n,t)=>n+Number(t.remainingDays??t.days),0).toFixed(2),'人天'],['待验收','ClipboardCheck',review.length,'项'],['待结算金额','WalletCards',toYuan(settle.reduce((n,t)=>n+money(t),0)),'应付'],['待结算需求','ReceiptText',settle.length,'项']])
+ if(view==='board')drawBoard()
+ if(view==='settle')drawSettlement()
+ if(view==='people')drawPeople()
+}
+function avatar(n){return '<span class="avatar">'+esc(Array.from(n||'未')[0])+'</span>'}
+function taskCard(t){
+ return '<article class="taskcard"><div class="row tasktop"><span class="project">'+esc(t.project||'未分类')+'</span><span class="rate push">'+toYuan(t.rate)+' / 条</span><button class="icon" data-act="edit" data-id="'+esc(t.id)+'" title="编辑任务">'+icon('Pencil')+'</button></div><button class="taskname" data-act="edit" data-id="'+esc(t.id)+'">'+esc(t.title)+'</button><div class="row facts"><span>计划 '+t.planCount+' 条</span><span>工期 '+t.days+' 天</span><span>剩余 '+(t.remainingDays??t.days)+' 天</span></div><div class="row taskbottom">'+statusHTML(t)+'<span class="source push">'+esc(t.due?'交期 '+t.due:'交期未定')+'</span></div></article>'
+}
+function drawBoard(){
+ const names=people.map(p=>p.name).filter(n=>(!editorFilter.value||n===editorFilter.value)&&((!stageFilter.value&&!q.value)||groups(visible).includes(n)))
+ if(visible.some(t=>t.stage===0))names.unshift('待分配')
+ if(!names.length){$('#content').innerHTML=empty('没有符合条件的任务','ClipboardList');return}
+ $('#content').innerHTML='<div class="board">'+names.map(name=>{
+ const list=visible.filter(t=>name==='待分配'?t.stage===0:t.editor===name&&t.stage!==0),cutting=list.filter(active)
+ const days=cutting.reduce((n,t)=>n+Number(t.remainingDays??t.days),0)
+ return '<section class="lane"><div class="lanehead"><div class="row">'+avatar(name==='待分配'?'待':name)+'<strong>'+esc(name)+'</strong><span class="count">'+list.length+' 项</span><button class="icon push" data-act="add" data-editor="'+esc(name==='待分配'?'':name)+'" title="新建任务并分配给'+esc(name)+'">'+icon('Plus')+'</button></div><div class="load"><b>'+days.toFixed(2).replace(/\.00$/,'')+' 天</b> 正在剪辑 · '+cutting.length+' 项</div><div class="bar"><div style="width:'+Math.min(100,days/5*100)+'%"></div></div><div class="lanestats">待验收 '+list.filter(t=>t.stage===2).length+' 项 · 待结算 '+list.filter(t=>t.stage===3).length+' 项</div></div>'+(list.length?list.map(taskCard):['<p class="idle">暂无任务</p>']).join('')+'</section>'
+ }).join('')+'</div>'
+}
+function screenshotLink(t){
+ if(!t.screenshot)return '<span class="muted">未附截图</span>'
+ return '<button class="text" data-act="proof" data-id="'+esc(t.id)+'">'+icon('Image')+'查看截图</button>'
+}
+function drawSettlement(){
+ const list=visible.filter(t=>t.stage>=2)
+ if(!list.length){$('#content').innerHTML=empty('还没有进入验收或结算的任务','WalletCards');return}
+ $('#content').innerHTML='<div class="table"><table><thead><tr><th>剪辑</th><th>项目 / 需求</th><th>飞书交付</th><th>截图</th><th>交付条数</th><th>验收计费</th><th>单价</th><th>应付</th><th>阶段</th><th>操作</th></tr></thead><tbody>'+list.map(t=>'<tr><td><b>'+esc(t.editor)+'</b></td><td><span class="project">'+esc(t.project)+'</span><br>'+esc(t.title)+'</td><td>'+(t.deliverLink?'<a target="_blank" rel="noopener" href="'+esc(t.deliverLink)+'">打开飞书消息</a>':'<span class="muted">未附消息链接</span>')+'</td><td>'+screenshotLink(t)+'</td><td>'+Number(t.deliveredCount||0)+'</td><td>'+Number(t.billCount||0)+'</td><td>'+toYuan(t.rate)+'</td><td><b>'+toYuan(money(t))+'</b></td><td>'+statusHTML(t)+'</td><td><button class="icon" data-act="edit" data-id="'+esc(t.id)+'" title="查看或编辑">'+icon('Pencil')+'</button></td></tr>').join('')+'</tbody></table></div>'
+}
+function drawPeople(){
+ $('#content').innerHTML='<div class="peoplegrid">'+people.map(p=>{
+ const assigned=tasks.filter(t=>t.editor===p.name),cutting=assigned.filter(active),settle=assigned.filter(t=>t.stage===3)
+ return '<article class="personcard"><div class="row">'+avatar(p.name)+'<strong>'+esc(p.name)+'</strong><button class="icon push" title="编辑剪辑" data-act="person-edit" data-name="'+esc(p.name)+'">'+icon('Pencil')+'</button><button class="icon" title="移除剪辑" data-act="person-delete" data-name="'+esc(p.name)+'">'+icon('Trash2')+'</button></div><div class="bigdays">'+cutting.reduce((n,t)=>n+Number(t.remainingDays??t.days),0).toFixed(2).replace(/\.00$/,'')+' <small>天</small></div><div class="muted">正在剪辑 · '+cutting.length+' 项</div><div class="personstats"><span>在手素材 '+cutting.reduce((n,t)=>n+Number(t.planCount||0),0)+' 条</span><span>待验收 '+assigned.filter(t=>t.stage===2).length+' 项</span></div><div class="personstats"><span>待结算 '+toYuan(settle.reduce((n,t)=>n+money(t),0))+'</span><span>参考单价 '+toYuan(p.rate)+' / 条</span></div></article>'
+ }).join('')+'<button data-act="person-add" class="addperson">'+icon('Plus')+'添加外包剪辑</button></div>'
+}
+function empty(text,ico){return '<div class="empty">'+icon(ico)+'<h3>'+text+'</h3><button data-act="'+(view==='people'?'person-add':view==='settle'?'back':'add')+'" class="primary">'+icon('Plus')+(view==='people'?'添加剪辑':view==='settle'?'回到任务台':'新建任务')+'</button></div>'}
+function field(label,name,val='',type='text',attrs=''){return '<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(val)+'" '+attrs+'></label>'}
+function area(label,name,val='',attrs=''){return '<label class="full">'+label+'<textarea name="'+name+'" rows="3" '+attrs+'>'+esc(val)+'</textarea></label>'}
+const button=(action,text,ico='',cls='')=>'<button type="'+(action==='submit'?'submit':'button')+'" data-act="'+action+'" class="'+cls+'">'+(ico?icon(ico):'')+text+'</button>'
+function pop(title,html,buttons){
+ modal.innerHTML='<form><div class="row mh"><h2>'+title+'</h2><button type="button" class="icon push" data-act="close" aria-label="关闭">'+icon('X')+'</button></div><div class="body">'+html+'<div id="error" role="alert"></div></div><div class="row mf">'+buttons+'</div></form>'
+ if(!modal.open)modal.showModal();modal.querySelector('form').onsubmit=e=>e.preventDefault()
+}
+function formValues(form){
+ const d=Object.fromEntries(new FormData(form).entries())
+ for(const k of ['planCount','days','remainingDays','rate','deliveredCount','billCount'])if(d[k]!==undefined&&d[k]!=='')d[k]=Number(d[k])
+ if(d.stage!==undefined)d.stage=Number(d.stage)
+ return d
+}
+function saveTask(t){
+ commit({people,tasks:tasks.some(x=>x.id===t.id)?tasks.map(x=>x.id===t.id?t:x):[t,...tasks]})
+}
+function taskForm(t,editing=false){
+ const body='<div class="fields">'+
+ '<label>外包剪辑<select name="editor"><option value="">待分配</option>'+people.map(p=>'<option value="'+esc(p.name)+'" '+(p.name===t.editor?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>'+
+ field('项目','project',t.project)+field('任务名称','title',t.title,'text','required')+
+ field('计划成片条数','planCount',t.planCount,'number','min="0" required')+field('预计剪辑天数','days',t.days,'number','min="0" step="0.25" required')+
+ field('剩余剪辑天数','remainingDays',t.remainingDays??t.days,'number','min="0" step="0.25" required')+field('单价（元 / 条）','rate',t.rate,'number','min="0" step="0.01" required')+
+ field('派单日期','assigned',t.assigned,'date','required')+field('计划交期','due',t.due,'date')+
+ field('需求人','source',t.source)+area('需求说明','note',t.note)+
+ (editing?'<p class="hint full">当前阶段：'+stages[t.stage]+'。交付和结算请通过任务阶段菜单办理。</p>':'')+
+ '</div>'
+ pop(editing?'编辑派单任务':'新建外包任务',body,(editing?button('delete','删除任务','Trash2','text red'):'')+button('close','取消','','push')+button('submit','保存任务','Check','primary'))
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault();const d=formValues(e.currentTarget),err=$('#error')
+  if(!d.project.trim()||!d.title.trim()||!d.planCount)return err.textContent='请填写项目、任务名称和计划条数'
+  if(d.planCount<0||d.days<0||d.remainingDays<0||d.rate<0)return err.textContent='条数、天数和单价需为非负数'
+  if(d.remainingDays>d.days)return err.textContent='剩余天数不能大于预计剪辑天数'
+  saveTask({...t,...d,stage:d.editor?1:0})
+ }
+ const f=modal.querySelector('form').elements
+ f.editor.onchange=()=>{f.rate.value=people.find(p=>p.name===f.editor.value)?.rate??0}
+ f.days.oninput=()=>{f.remainingDays.value=f.days.value}
+ const del=modal.querySelector('[data-act=delete]')
+ if(del)del.onclick=()=>{if(confirm('确认删除此任务？'))commit({people,tasks:tasks.filter(x=>x.id!==t.id)})}
+}
+function readImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader()
+  reader.onerror=()=>reject(Error('无法读取截图'))
+  reader.onload=()=>{
+   const img=new Image()
+   img.onerror=()=>reject(Error('截图格式无法读取'))
+   img.onload=()=>{
+    const scale=Math.min(1,1400/img.width,1400/img.height),canvas=document.createElement('canvas')
+    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale))
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+    let quality=.78,data=canvas.toDataURL('image/jpeg',quality)
+    while(data.length>400_000&&quality>.42){quality-=.08;data=canvas.toDataURL('image/jpeg',quality)}
+    data.length>400_000?reject(Error('压缩后的截图仍过大，请裁剪后重试')):resolve(data)
+   };img.src=reader.result
+  };reader.readAsDataURL(file)
+ })
+}
+function advance(t){
+ if(t.stage===0)return taskForm({...t},true)
+ if(t.stage===1)return deliveryForm({...t})
+ if(t.stage===2)return approvalForm({...t})
+ if(t.stage===3)return paymentForm({...t})
+ proof(t)
+}
+function proof(t){
+ pop('交付记录', '<h3>'+esc(t.editor+' · '+t.project+' · '+t.title)+'</h3><p>实交 '+t.deliveredCount+' 条 · 计费 '+t.billCount+' 条 · '+toYuan(money(t))+'</p><p>'+esc([t.source,t.note,t.approvalNote,t.settled,t.paymentRef].filter(Boolean).join(' · '))+'</p><img style="width:100%" alt="交付截图" src="'+esc(t.screenshot)+'">',button('close','关闭','','push'))
+}
+function deliveryForm(t){
+ const body='<div class="fields">'+field('实际交付条数','deliveredCount',t.deliveredCount||t.planCount,'number','min="0" required')+field('提交时间','delivered',curr(),'date','required')+field('飞书交付消息链接','deliverLink',t.deliverLink,'url','placeholder="粘贴飞书群消息链接"')+'<label class="full">成片截图（必填）<input type="file" name="shot" accept="image/*" required></label><div class="full hint">成片发送至飞书群后，附上交付记录。</div></div>'
+ pop('登记成片交付',body,button('close','取消','','push')+button('submit','提交验收','Send','primary'))
+ modal.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();const f=e.currentTarget,d=formValues(f),file=f.elements.shot.files[0],err=$('#error')
+  if(!file)return err.textContent='请附上交付截图'
+  if(file.size>12_000_000)return err.textContent='原始截图请小于 12 MB'
+  if(!d.deliveredCount)return err.textContent='请填写实际交付数量'
+  if(d.deliverLink&&!/^https:\/\/[^\s]+$/i.test(d.deliverLink))return err.textContent='飞书消息链接需为 https 地址'
+  try{d.screenshot=await readImage(file);d.screenshotName=file.name}
+  catch(ex){return err.textContent=ex.message}
+  if(!f.isConnected||!modal.open)return
+  delete d.shot
+  Object.assign(t,d,{stage:2,billCount:0,remainingDays:0})
+  saveTask(t,true)
+ }
+}
+function approvalForm(t){
+ const body='<div class="fields">'+field('实际交付条数','deliveredCount',t.deliveredCount,'number','readonly')+field('验收计费条数','billCount',t.billCount||t.deliveredCount,'number','min="0" required')+field('按任务单价（元 / 条）','rate',t.rate,'number','min="0" step="0.01" required')+area('验收说明','approvalNote',t.approvalNote)+
+ '<p class="quote full">通过条数 × 单价 = 应付金额。当前预计 '+toYuan(Number(t.billCount||t.deliveredCount||0)*Number(t.rate||0))+'</p></div>'
+ pop('验收 · '+esc(t.title),'<img style="width:100%;max-height:180px;object-fit:contain" src="'+esc(t.screenshot)+'">'+body,button('redo','返工','RotateCcw')+button('close','取消','','push')+button('submit','确认验收','CheckCheck','primary'))
+ const f=modal.querySelector('form')
+ f.oninput=()=>{$('.quote').textContent='应付金额 '+toYuan(money(formValues(f)))}
+ $('[data-act=redo]').onclick=()=>{
+ const note=f.elements.approvalNote.value
+ pop('退回剪辑',field('返工天数','remainingDays',.5,'number','required step="0.25" min="0.25"')+area('返工要求','approvalNote',note,'required'),button('submit','确认返工','RotateCcw','primary'))
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();const d=formValues(e.target);saveTask({...t,...d,stage:1,days:Math.max(t.days,d.remainingDays),note:(t.note||'')+' 返工：'+d.approvalNote})}
+ }
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault();const d=formValues(e.currentTarget),err=$('#error')
+  if(!Number.isInteger(d.deliveredCount)||!Number.isInteger(d.billCount)||d.billCount<0||d.billCount>d.deliveredCount)return err.textContent='计费条数需为整数，且不超过实交条数'
+  if(d.rate<0)return err.textContent='单价不能为负数'
+  Object.assign(t,d,{stage:3});saveTask(t,true)
+ }
+}
+function paymentForm(t){
+ const due=money(t)
+ pop('登记付款', '<div class="settlebox"><p>'+esc(t.editor)+' · '+esc(t.project)+' · '+esc(t.title)+'</p><strong>'+toYuan(due)+'</strong><div>'+t.billCount+' 条 × '+toYuan(t.rate)+' / 条</div></div><div class="fields">'+field('结算日期','settled',curr(),'date','required')+field('付款批次 / 备注','paymentRef',t.paymentRef)+'</div>',button('close','取消','','push')+button('submit','确认已结算','BadgeCheck','primary'))
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault();const d=formValues(e.currentTarget),err=$('#error')
+  if(!d.settled)return err.textContent='请填写结算日期'
+  Object.assign(t,d,{stage:4});saveTask(t,true)
+ }
+}
+function personForm(p){
+ pop(p?'编辑外包剪辑':'添加外包剪辑','<div class="fields">'+field('剪辑名称','name',p?.name||'','text','required')+field('参考单价（元 / 条）','rate',p?.rate||0,'number','min="0" step="0.01" required')+'</div>',button('close','取消','','push')+button('submit','保存剪辑','Check','primary'))
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault();const d=formValues(e.currentTarget),err=$('#error')
+  if(!d.name||d.rate<0)return err.textContent='请填写剪辑名称和有效单价'
+  if(people.some(x=>x.name===d.name&&x!==p))return err.textContent='该剪辑名称已存在'
+  if(p&&p.name!==d.name&&tasks.some(t=>t.editor===p.name))return err.textContent='已有任务关联，名称不可修改'
+  commit({tasks,people:p?people.map(x=>x===p?d:x):[...people,d]})
+ }
+}
+function copySchedule(){
+ const a=visible.filter(active)
+ if(!a.length)return toast('当前没有剪辑中任务')
+ const message='【外包剪辑排期】'+curr()+'\n'+groups(a).map(n=>{
+  const list=a.filter(t=>t.editor===n)
+  return '\n'+n+' · '+list.reduce((s,t)=>s+Number(t.remainingDays??t.days),0)+' 天\n'+list.map(t=>'· '+t.project+'｜'+t.title+'｜'+t.planCount+' 条｜还需 '+(t.remainingDays??t.days)+' 天｜'+(t.due||'交期未定')).join('\n')
+ }).join('\n')
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(message).then(()=>toast('排期已复制，可粘贴至飞书')).catch(()=>showCopy(message))
+ else showCopy(message)
+}
+function showCopy(msg){pop('复制当前排期','<textarea id="copyarea" readonly rows="12">'+esc(msg)+'</textarea>',button('close','关闭','','push'));$('#copyarea').select()}
+function download(filename,data,mime){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:mime}))
+ a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+function exportCSV(){
+ const headings=['任务编号','剪辑','项目','需求','计划条数','预计天数','剩余天数','单价元每条','派单日期','计划交付','实交条数','验收计费条数','结算金额','成片交付日期','飞书链接','截图文件名','阶段','结算日期','结算备注','需求人','任务备注']
+ const rows=[headings,...visible.map(t=>[t.id,t.editor,t.project,t.title,t.planCount,t.days,t.remainingDays??t.days,t.rate,t.assigned,t.due,t.deliveredCount||0,t.billCount||0,money(t),t.delivered,t.deliverLink,t.screenshotName,stages[t.stage],t.settled,t.paymentRef,t.source,t.note])]
+ const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/^\s*[=+@-]/,'').replaceAll('"','""')+'"').join(',')).join('\r\n')
+ download('外包任务结算_'+curr()+'.csv','\ufeff'+csv,'text/csv;charset=utf-8')
+}
+function backup(){download('外包剪辑台备份_'+curr()+'.json',JSON.stringify({tasks,people},null,2),'application/json')}
+function restoreFile(file){
+ const r=new FileReader()
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result)
+   if(!valid(d)||shared)throw Error()
+   if(confirm('替换当前本机空间的所有数据？'))commit(d)
+  }catch{toast('备份无效或格式不兼容')}
+ };r.readAsText(file)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act],[data-view]')
+ if(!b||busy)return
+ if(b.dataset.view){view=b.dataset.view;q.value=editorFilter.value=stageFilter.value='';draw();return}
+ const act=b.dataset.act,t=tasks.find(x=>x.id===b.dataset.id)
+ if(act==='close')modal.close()
+ else if(act==='back'){view='board';stageFilter.value='';draw()}
+ else if(act==='add'){
+  const editor=b.dataset.editor||''
+  taskForm({id:oid(),editor,planCount:100,days:1,remainingDays:1,rate:people.find(p=>p.name===editor)?.rate||0,assigned:curr(),stage:editor?1:0,deliveredCount:0,billCount:0})
+ }
+ else if(act==='edit'&&t)t.stage>=2?proof(t):taskForm({...t},true)
+ else if(act==='proof'&&t)proof(t)
+ else if(act==='stage-now'&&t)advance(t)
+ else if(act==='copy')copySchedule()
+ else if(act==='export')exportCSV()
+ else if(act==='person-add')personForm()
+ else if(act==='person-edit')personForm(people.find(x=>x.name===b.dataset.name))
+ else if(act==='person-delete'){
+  const p=people.find(x=>x.name===b.dataset.name)
+  if(tasks.some(t=>t.editor===p.name))return toast('已有任务关联，无法移除');if(p&&confirm('移除剪辑 '+p.name+'？'))commit({people:people.filter(x=>x!==p),tasks})
+ }
+ else if(act==='more')pop('数据管理','<div class="menu">'+button('backup','备份任务、人员和截图','Archive')+(shared?'':button('restore','恢复 JSON 备份','Upload'))+'</div>',button('close','关闭','','push'))
+ else if(act==='backup')backup()
+ else if(act==='restore')$('#file').click()
+})
+$('#file').onchange=e=>{if(e.target.files[0])restoreFile(e.target.files[0]);e.target.value=''}
+q.oninput=draw
+editorFilter.onchange=stageFilter.onchange=draw
+space.onchange=()=>{q.value=editorFilter.value=stageFilter.value='';load()}
+space.value='demo'
+if(shared){space.hidden=true;setInterval(load,5000)}
+load()
+</script></body></html>
+
+<!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
